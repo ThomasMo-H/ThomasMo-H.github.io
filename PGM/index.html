@@ -4,11 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ProjectFlow Enterprise - Gestion de Projet & Gantt Multi-Échelles</title>
-    <!-- Dépendances locales : aucune connexion Internet requise -->
-    <link rel="stylesheet" href="assets/tailwind.min.css">
-    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe',
+                            500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; overflow: hidden; user-select: none; }
+        body { font-family: 'Inter', sans-serif; overflow: hidden; user-select: none; }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -128,13 +144,9 @@
                     <input id="projectTitleInput" type="text" value="Programme & Planification"
                         class="font-bold text-slate-900 dark:text-white text-sm sm:text-base bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-brand-600 focus:outline-none px-1 py-0.5 rounded transition w-36 sm:w-52 truncate"
                         title="Cliquez pour renommer le projet">
-                    <button id="saveIndicator" onclick="saveProjectFile()" type="button"
-                        class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium hidden sm:inline-flex items-center gap-1 shrink-0 hover:underline"
-                        title="Cliquer pour enregistrer le projet">
-                        <i id="saveIndicatorIcon" class="fa-solid fa-hard-drive"></i>
-                        <span id="saveIndicatorText">Stockage local</span>
-                    </button>
-                    <span id="currentFileName" class="hidden lg:inline max-w-40 truncate text-[10px] text-slate-400" title="Aucun fichier associé"></span>
+                    <span id="saveIndicator" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium hidden sm:inline-flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-cloud-check"></i> Enregistré
+                    </span>
                 </div>
             </div>
 
@@ -224,18 +236,6 @@
                     </button>
 
                     <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
-                    <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Fichier local</div>
-                    <button onclick="openProjectFile(); closeAllMenus()" class="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200 font-medium">
-                        <i class="fa-regular fa-folder-open text-blue-500 w-4"></i> Ouvrir un projet JSON <span class="ml-auto text-[10px] text-slate-400">Ctrl+O</span>
-                    </button>
-                    <button onclick="saveProjectFile(); closeAllMenus()" class="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                        <i class="fa-solid fa-floppy-disk text-emerald-500 w-4"></i> Enregistrer <span class="ml-auto text-[10px] text-slate-400">Ctrl+S</span>
-                    </button>
-                    <button onclick="saveProjectFileAs(); closeAllMenus()" class="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                        <i class="fa-solid fa-file-arrow-down text-indigo-500 w-4"></i> Enregistrer sous…
-                    </button>
-
-                    <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
                     <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Projet & Modèles</div>
                     <button onclick="createBlankProject(); closeAllMenus()" class="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
                         <i class="fa-regular fa-file text-slate-500 w-4"></i> Nouveau projet structuré vierge
@@ -259,7 +259,6 @@
                         <i class="fa-solid fa-file-import text-amber-500 w-4"></i> Importer un fichier JSON / CSV
                         <input type="file" id="importJsonInput" accept=".json,.csv" class="hidden" onchange="handleFileImport(event); closeAllMenus()">
                     </label>
-                    <input type="file" id="openProjectFallbackInput" accept=".json,application/json" class="hidden" onchange="handleProjectFileFallback(event)">
                 </div>
             </div>
         </div>
@@ -976,7 +975,7 @@
                     </div>
                     <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                         <h5 class="font-bold text-slate-900 dark:text-white mb-1">Mes données sont-elles conservées ?</h5>
-                        <p>Oui. En mode serveur local, chaque modification est écrite automatiquement dans le fichier JSON. Avec Chrome ou Edge, le bouton <strong>Ouvrir un projet JSON</strong> conserve aussi l'accès au fichier sélectionné. Une copie de secours est toujours gardée dans le stockage local du navigateur.</p>
+                        <p>Oui, chaque modification est sauvegardée automatiquement dans votre navigateur (LocalStorage) avec un historique complet <kbd class="px-1 bg-slate-100 dark:bg-slate-800 rounded">Ctrl+Z</kbd> / <kbd class="px-1 bg-slate-100 dark:bg-slate-800 rounded">Ctrl+Y</kbd>.</p>
                     </div>
                 </div>
             </div>
@@ -997,12 +996,7 @@
         // =========================================================================
         // 1. MULTI-SCALE ZOOM ENGINE & DATE-TIME UTILITIES
         // =========================================================================
-        const STORAGE_KEY = 'projectflow_multiscale_v5';
-        const LEGACY_STORAGE_KEY = 'projectflow_multiscale_v4';
-        const HANDLE_DB_NAME = 'projectflow_local_files';
-        const HANDLE_STORE_NAME = 'handles';
-        const HANDLE_KEY = 'currentProject';
-        const FILE_FORMAT_VERSION = 5;
+        const STORAGE_KEY = 'projectflow_multiscale_v4';
         const ROW_HEIGHT = 44;
         const MS_PER_MIN = 60 * 1000;
         const MS_PER_HOUR = 60 * MS_PER_MIN;
@@ -1270,15 +1264,6 @@
         let timelineEnd = new Date();
         let totalTimelineMs = 0;
 
-        // Persistance externe : serveur local ou File System Access API (Chrome / Edge).
-        let currentFileHandle = null;
-        let currentFileName = '';
-        let persistenceMode = 'localStorage'; // localStorage | file | server
-        let saveGeneration = 0;
-        let flushedGeneration = 0;
-        let externalWriteInProgress = false;
-        let externalSaveTimer = null;
-
         function getPxPerDay() {
             return sliderToPxPerDay(state.zoomSlider);
         }
@@ -1286,195 +1271,24 @@
         // =========================================================================
         // 3. INITIALIZATION & PERSISTENCE
         // =========================================================================
-        function normalizeLoadedState(data) {
-            if (!data || typeof data !== 'object' || Array.isArray(data)) {
-                throw new Error('Le fichier JSON ne contient pas un objet projet valide.');
-            }
-            if (!Array.isArray(data.tasks)) {
-                throw new Error('Le fichier JSON doit contenir une propriété "tasks" sous forme de tableau.');
-            }
-            const next = { ...state, ...data };
-            next.title = typeof next.title === 'string' && next.title.trim() ? next.title.trim() : 'Projet sans titre';
-            next.referenceDate = /^\d{4}-\d{2}-\d{2}$/.test(next.referenceDate || '') ? next.referenceDate : getRealTodayStr();
-            next.validationLists = next.validationLists && typeof next.validationLists === 'object'
-                ? next.validationLists : buildDefaultValidationLists();
-            next.columns = Array.isArray(next.columns) && next.columns.length ? next.columns : buildDefaultColumns();
-            next.columnFilters = next.columnFilters && typeof next.columnFilters === 'object' ? next.columnFilters : {};
-            next.tasks = next.tasks.map((task, index) => ({
-                progress: 0,
-                status: 'À faire',
-                color: '#4f46e5',
-                hidden: false,
-                ...task,
-                id: String(task?.id || `import-${index + 1}`),
-                name: String(task?.name || `Élément ${index + 1}`)
-            }));
-            return next;
-        }
-
-        function getSerializableState() {
-            return {
-                ...state,
-                fileFormat: 'ProjectFlow',
-                fileFormatVersion: FILE_FORMAT_VERSION,
-                savedAt: new Date().toISOString()
-            };
-        }
-
-        function serializeState() {
-            return JSON.stringify(getSerializableState(), null, 2);
-        }
-
-        function loadBrowserBackup() {
-            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-            if (!saved) return false;
-            try {
-                state = normalizeLoadedState(JSON.parse(saved));
-                return true;
-            } catch (error) {
-                console.error('Sauvegarde locale illisible :', error);
-                return false;
-            }
-        }
-
-        function persistBrowserBackup() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializableState()));
-                return true;
-            } catch (error) {
-                console.error('Échec de la sauvegarde navigateur :', error);
-                showToast('Stockage navigateur indisponible', 'error');
-                return false;
-            }
-        }
-
-        function setPersistenceStatus(kind, label, detail = '') {
-            const indicator = document.getElementById('saveIndicator');
-            const icon = document.getElementById('saveIndicatorIcon');
-            const text = document.getElementById('saveIndicatorText');
-            const fileName = document.getElementById('currentFileName');
-            if (!indicator || !icon || !text || !fileName) return;
-
-            const styles = {
-                saving: ['text-amber-600', 'dark:text-amber-400', 'fa-solid fa-rotate fa-spin'],
-                saved: ['text-emerald-600', 'dark:text-emerald-400', 'fa-solid fa-circle-check'],
-                local: ['text-sky-600', 'dark:text-sky-400', 'fa-solid fa-hard-drive'],
-                reconnect: ['text-amber-600', 'dark:text-amber-400', 'fa-solid fa-link-slash'],
-                error: ['text-rose-600', 'dark:text-rose-400', 'fa-solid fa-circle-exclamation']
-            };
-            indicator.classList.remove('text-emerald-600', 'dark:text-emerald-400', 'text-amber-600', 'dark:text-amber-400', 'text-sky-600', 'dark:text-sky-400', 'text-rose-600', 'dark:text-rose-400');
-            const style = styles[kind] || styles.local;
-            indicator.classList.add(style[0], style[1]);
-            icon.className = style[2];
-            text.textContent = label;
-            indicator.title = detail || label;
-            fileName.textContent = currentFileName || '';
-            fileName.title = currentFileName || 'Aucun fichier associé';
-        }
-
-        function openHandleDatabase() {
-            return new Promise((resolve, reject) => {
-                if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponible'));
-                const request = indexedDB.open(HANDLE_DB_NAME, 1);
-                request.onupgradeneeded = () => {
-                    if (!request.result.objectStoreNames.contains(HANDLE_STORE_NAME)) {
-                        request.result.createObjectStore(HANDLE_STORE_NAME);
-                    }
-                };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-            });
-        }
-
-        async function storeCurrentFileHandle(handle) {
-            try {
-                const db = await openHandleDatabase();
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
-                    tx.objectStore(HANDLE_STORE_NAME).put(handle, HANDLE_KEY);
-                    tx.oncomplete = resolve;
-                    tx.onerror = () => reject(tx.error);
-                });
-                db.close();
-            } catch (error) {
-                console.warn('Le navigateur ne peut pas mémoriser le fichier :', error);
-            }
-        }
-
-        async function restoreCurrentFileHandle() {
-            try {
-                const db = await openHandleDatabase();
-                const handle = await new Promise((resolve, reject) => {
-                    const tx = db.transaction(HANDLE_STORE_NAME, 'readonly');
-                    const request = tx.objectStore(HANDLE_STORE_NAME).get(HANDLE_KEY);
-                    request.onsuccess = () => resolve(request.result || null);
-                    request.onerror = () => reject(request.error);
-                });
-                db.close();
-                return handle;
-            } catch (error) {
-                return null;
-            }
-        }
-
-        async function readProjectFromHandle(handle) {
-            const file = await handle.getFile();
-            const data = JSON.parse(await file.text());
-            state = normalizeLoadedState(data);
-            currentFileHandle = handle;
-            currentFileName = file.name;
-            persistenceMode = 'file';
-            persistBrowserBackup();
-        }
-
-        async function tryRestoreLastFile() {
-            if (!('showOpenFilePicker' in window)) return false;
-            const handle = await restoreCurrentFileHandle();
-            if (!handle) return false;
-            currentFileHandle = handle;
-            currentFileName = handle.name || '';
-            persistenceMode = 'file';
-            let permission = 'prompt';
-            try { permission = await handle.queryPermission({ mode: 'readwrite' }); } catch (_) {}
-            if (permission === 'granted') {
+        function initApp() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
                 try {
-                    await readProjectFromHandle(handle);
-                    setPersistenceStatus('saved', 'Fichier connecté', currentFileName);
-                    return true;
-                } catch (error) {
-                    console.warn('Impossible de relire le dernier fichier :', error);
-                }
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    if (!state.validationLists) state.validationLists = buildDefaultValidationLists();
+                    if (!state.columns || !state.columns.length) state.columns = buildDefaultColumns();
+                    if (!state.referenceDate) state.referenceDate = getRealTodayStr();
+                } catch (e) { console.error(e); }
             }
-            setPersistenceStatus('reconnect', 'Reconnexion requise', `Cliquez pour reconnecter ${currentFileName}`);
-            return false;
-        }
 
-        function isLocalServer() {
-            return location.protocol === 'http:' && ['127.0.0.1', 'localhost', '::1'].includes(location.hostname);
-        }
-
-        async function tryLoadFromLocalServer() {
-            if (!isLocalServer()) return false;
-            try {
-                const response = await fetch('/api/project', { cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                state = normalizeLoadedState(await response.json());
-                currentFileName = decodeURIComponent(response.headers.get('X-Project-File') || 'projet.json');
-                persistenceMode = 'server';
-                persistBrowserBackup();
-                setPersistenceStatus('saved', 'Fichier connecté', `Serveur local · ${currentFileName}`);
-                return true;
-            } catch (error) {
-                console.warn('Serveur local non détecté :', error);
-                return false;
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('darkModeIcon').className = 'fa-solid fa-sun text-xs text-amber-400';
             }
-        }
 
-        function syncControlsFromState() {
-            document.documentElement.classList.toggle('dark', !!state.darkMode);
-            document.getElementById('darkModeIcon').className = state.darkMode
-                ? 'fa-solid fa-sun text-xs text-amber-400'
-                : 'fa-solid fa-moon text-xs';
+            // Sync UI controls with loaded state
             document.getElementById('projectTitleInput').value = state.title;
             document.getElementById('referenceDateInput').value = state.referenceDate;
             document.getElementById('zoomSlider').value = state.zoomSlider;
@@ -1486,19 +1300,7 @@
             document.getElementById('criticalToggleCheckbox').checked = state.criticalMode;
             document.getElementById('viewStartDateInput').value = state.viewStartDate || '';
             document.getElementById('viewEndDateInput').value = state.viewEndDate || '';
-        }
 
-        async function initApp() {
-            loadBrowserBackup();
-
-            // Priorité au fichier précédemment autorisé, puis au serveur local.
-            const restoredFile = await tryRestoreLastFile();
-            if (!restoredFile && persistenceMode !== 'file') {
-                const serverLoaded = await tryLoadFromLocalServer();
-                if (!serverLoaded) setPersistenceStatus('local', 'Sauvegarde navigateur', 'Ouvrez un JSON pour l’enregistrer directement sur le disque');
-            }
-
-            syncControlsFromState();
             document.getElementById('projectTitleInput').addEventListener('change', (e) => {
                 pushHistory();
                 state.title = e.target.value.trim() || 'Projet sans titre';
@@ -1516,174 +1318,13 @@
         }
 
         function saveState() {
-            persistBrowserBackup();
-            saveGeneration += 1;
-            setPersistenceStatus('saving', 'Enregistrement…', currentFileName || 'Copie locale du navigateur');
-            clearTimeout(externalSaveTimer);
-            externalSaveTimer = setTimeout(() => flushExternalPersistence(), 450);
-        }
-
-        async function writeToFileHandle(handle) {
-            const writable = await handle.createWritable();
-            try {
-                await writable.write(serializeState());
-                await writable.close();
-            } catch (error) {
-                try { await writable.abort(); } catch (_) {}
-                throw error;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            const ind = document.getElementById('saveIndicator');
+            if (ind) {
+                ind.classList.remove('opacity-0');
+                clearTimeout(window._saveTimer);
+                window._saveTimer = setTimeout(() => ind.classList.add('opacity-60'), 1400);
             }
-        }
-
-        async function writeToLocalServer() {
-            const response = await fetch('/api/project', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json; charset=utf-8' },
-                body: serializeState()
-            });
-            if (!response.ok) {
-                const message = await response.text();
-                throw new Error(message || `HTTP ${response.status}`);
-            }
-        }
-
-        async function flushExternalPersistence(forcePermission = false) {
-            if (externalWriteInProgress) return;
-            const generationToWrite = saveGeneration;
-            externalWriteInProgress = true;
-            try {
-                if (persistenceMode === 'server') {
-                    await writeToLocalServer();
-                } else if (currentFileHandle) {
-                    let permission = await currentFileHandle.queryPermission({ mode: 'readwrite' });
-                    if (permission !== 'granted' && forcePermission) {
-                        permission = await currentFileHandle.requestPermission({ mode: 'readwrite' });
-                    }
-                    if (permission !== 'granted') {
-                        // La copie navigateur est à jour ; éviter une boucle de tentatives tant
-                        // que l’utilisateur n’a pas explicitement réautorisé le fichier.
-                        flushedGeneration = generationToWrite;
-                        setPersistenceStatus('reconnect', 'Reconnexion requise', `Cliquez pour autoriser l’écriture dans ${currentFileName}`);
-                        return;
-                    }
-                    await writeToFileHandle(currentFileHandle);
-                    persistenceMode = 'file';
-                } else {
-                    flushedGeneration = generationToWrite;
-                    setPersistenceStatus('local', 'Sauvegarde navigateur', 'Utilisez « Enregistrer sous… » pour créer un fichier JSON');
-                    return;
-                }
-                flushedGeneration = generationToWrite;
-                setPersistenceStatus('saved', 'Enregistré', currentFileName || 'Fichier local');
-            } catch (error) {
-                console.error('Échec de l’enregistrement externe :', error);
-                setPersistenceStatus('error', 'Erreur d’enregistrement', error.message);
-                showToast(`Échec de l’enregistrement : ${error.message}`, 'error');
-            } finally {
-                externalWriteInProgress = false;
-                if (saveGeneration > flushedGeneration && (persistenceMode === 'server' || currentFileHandle)) {
-                    clearTimeout(externalSaveTimer);
-                    externalSaveTimer = setTimeout(() => flushExternalPersistence(), 250);
-                }
-            }
-        }
-
-        async function openProjectFile() {
-            try {
-                if (!('showOpenFilePicker' in window)) {
-                    document.getElementById('openProjectFallbackInput').click();
-                    return;
-                }
-                const [handle] = await window.showOpenFilePicker({
-                    multiple: false,
-                    types: [{ description: 'Projet ProjectFlow JSON', accept: { 'application/json': ['.json'] } }]
-                });
-                pushHistory();
-                await readProjectFromHandle(handle);
-                await storeCurrentFileHandle(handle);
-                saveGeneration = flushedGeneration = 0;
-                syncControlsFromState();
-                recalculateAllHierarchies();
-                renderAll();
-                setPersistenceStatus('saved', 'Fichier connecté', currentFileName);
-                showToast(`Projet ouvert : ${currentFileName}`);
-            } catch (error) {
-                if (error?.name !== 'AbortError') {
-                    console.error(error);
-                    showToast(`Impossible d’ouvrir le fichier : ${error.message}`, 'error');
-                }
-            }
-        }
-
-        async function handleProjectFileFallback(event) {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (!file) return;
-            try {
-                pushHistory();
-                state = normalizeLoadedState(JSON.parse(await file.text()));
-                currentFileHandle = null;
-                currentFileName = file.name;
-                persistenceMode = 'localStorage';
-                syncControlsFromState();
-                recalculateAllHierarchies();
-                persistBrowserBackup();
-                renderAll();
-                setPersistenceStatus('local', 'Copie navigateur', `${file.name} · écriture directe non prise en charge par ce navigateur`);
-                showToast('Projet ouvert. Utilisez « Enregistrer sous… » pour télécharger les modifications.');
-            } catch (error) {
-                showToast(`Fichier JSON invalide : ${error.message}`, 'error');
-            }
-        }
-
-        async function saveProjectFile() {
-            persistBrowserBackup();
-            if (persistenceMode === 'server') {
-                saveGeneration += 1;
-                await flushExternalPersistence(true);
-                return;
-            }
-            if (currentFileHandle) {
-                saveGeneration += 1;
-                await flushExternalPersistence(true);
-                return;
-            }
-            await saveProjectFileAs();
-        }
-
-        async function saveProjectFileAs() {
-            const suggestedName = `${(state.title || 'projet').trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '_')}.json`;
-            try {
-                if ('showSaveFilePicker' in window) {
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName,
-                        types: [{ description: 'Projet ProjectFlow JSON', accept: { 'application/json': ['.json'] } }]
-                    });
-                    currentFileHandle = handle;
-                    currentFileName = handle.name;
-                    persistenceMode = 'file';
-                    await storeCurrentFileHandle(handle);
-                    saveGeneration += 1;
-                    await flushExternalPersistence(true);
-                    showToast(`Projet enregistré : ${currentFileName}`);
-                } else {
-                    downloadTextFile(serializeState(), suggestedName, 'application/json');
-                    setPersistenceStatus('local', 'Fichier téléchargé', suggestedName);
-                    showToast('Fichier JSON téléchargé');
-                }
-            } catch (error) {
-                if (error?.name !== 'AbortError') showToast(`Enregistrement impossible : ${error.message}`, 'error');
-            }
-        }
-
-        function downloadTextFile(content, fileName, mimeType) {
-            const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = fileName;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function pushHistory() {
@@ -3407,8 +3048,11 @@
         }
 
         function exportJSON() {
-            const fileName = `${state.title.toLowerCase().replace(/[^a-z0-9à-ÿ_-]+/gi, '_')}.json`;
-            downloadTextFile(serializeState(), fileName, 'application/json');
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${state.title.toLowerCase().replace(/\s+/g, '_')}.json`;
+            a.click();
             showToast('Export JSON téléchargé');
         }
 
@@ -3514,11 +3158,16 @@
                 try {
                     const content = ev.target.result;
                     pushHistory();
-                    if (file.name.toLowerCase().endsWith('.json')) {
+                    if (file.name.endsWith('.json')) {
                         const data = JSON.parse(content);
-                        state = normalizeLoadedState(data);
-                        syncControlsFromState();
-                    } else if (file.name.toLowerCase().endsWith('.csv')) {
+                        if (data.tasks) {
+                            state.tasks = data.tasks;
+                            if (data.title) state.title = data.title;
+                            if (data.referenceDate) state.referenceDate = data.referenceDate;
+                            document.getElementById('projectTitleInput').value = state.title;
+                            document.getElementById('referenceDateInput').value = state.referenceDate;
+                        }
+                    } else if (file.name.endsWith('.csv')) {
                         const lines = content.split(/\r?\n/).filter(Boolean);
                         const sep = lines[0].includes(';') ? ';' : ',';
                         const imported = [];
@@ -3644,8 +3293,6 @@
 
         function setupKeyboardShortcuts() {
             document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveProjectFile(); return; }
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); openProjectFile(); return; }
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
@@ -3656,16 +3303,6 @@
 
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('.relative') && !e.target.closest('#rowContextMenu')) closeAllMenus();
-            });
-
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden' && saveGeneration > flushedGeneration) flushExternalPersistence();
-            });
-            window.addEventListener('beforeunload', (e) => {
-                if (saveGeneration > flushedGeneration && (persistenceMode === 'server' || currentFileHandle)) {
-                    e.preventDefault();
-                    e.returnValue = '';
-                }
             });
         }
 
