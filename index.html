@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Planificateur Gantt privé, bilingue et hors ligne.">
+  <title>GanttFlow</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace" data-i18n="skip">Aller au planning</a>
+
+  <header class="app-header">
+    <div class="brand-zone">
+      <button class="logo-button" id="projectManagerBtn" title="Projets" aria-label="Projets">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 9h2v6H7zm4-2h2v8h-2zm4 4h2v4h-2z"/></svg>
+      </button>
+      <div class="title-stack">
+        <input id="projectTitle" class="project-title" maxlength="120" value="" aria-label="Nom du projet">
+        <span id="saveState" class="save-state" role="status"></span>
+      </div>
+    </div>
+
+    <div class="header-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/></svg>
+      <input id="searchInput" type="search" data-i18n-placeholder="search" placeholder="Rechercher">
+    </div>
+
+    <div class="header-actions">
+      <select id="projectSelect" class="compact-select" aria-label="Projet"></select>
+      <button class="button icon-label" id="openFileBtn" data-i18n-title="openFile" title="Ouvrir un fichier">
+        <svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg><span data-i18n="file">Fichier</span>
+      </button>
+      <button class="button icon-label" id="printBtn" data-i18n-title="print" title="Imprimer">
+        <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 15h10v6H7z"/></svg><span data-i18n="print">Imprimer</span>
+      </button>
+      <button class="button primary icon-label" id="saveFileBtn" data-i18n-title="exportJson" title="Exporter JSON">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg><span data-i18n="save">Enregistrer</span>
+      </button>
+      <button class="button square" id="themeBtn" data-i18n-title="theme" title="Thème"><span id="themeGlyph">◐</span></button>
+      <button class="button square lang-button" id="langBtn" title="FR / EN">FR</button>
+      <button class="button square" id="helpBtn" data-i18n-title="help" title="Aide">?</button>
+    </div>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Outils du planning">
+    <div class="tool-group">
+      <button class="tool-button" id="addTaskBtn"><span class="tool-icon">＋</span><span data-i18n="task">Tâche</span></button>
+      <button class="tool-button" id="addMilestoneBtn"><span class="tool-icon">◆</span><span data-i18n="milestone">Jalon</span></button>
+      <button class="tool-button" id="addPhaseBtn"><span class="tool-icon">⌁</span><span data-i18n="phase">Phase</span></button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-button icon-only" id="editBtn" data-i18n-title="edit" title="Modifier">✎</button>
+      <button class="tool-button icon-only" id="deleteBtn" data-i18n-title="delete" title="Supprimer">⌫</button>
+      <button class="tool-button icon-only" id="moveUpBtn" data-i18n-title="moveUp" title="Monter">↑</button>
+      <button class="tool-button icon-only" id="moveDownBtn" data-i18n-title="moveDown" title="Descendre">↓</button>
+      <button class="tool-button icon-only" id="indentBtn" data-i18n-title="indent" title="Indenter">⇥</button>
+      <button class="tool-button icon-only" id="outdentBtn" data-i18n-title="outdent" title="Désindenter">⇤</button>
+      <button class="tool-button icon-only" id="linkBtn" data-i18n-title="link" title="Lier">↗</button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-button icon-only" id="undoBtn" data-i18n-title="undo" title="Annuler">↶</button>
+      <button class="tool-button icon-only" id="redoBtn" data-i18n-title="redo" title="Rétablir">↷</button>
+    </div>
+    <div class="tool-group scale-group" id="scaleGroup">
+      <button class="seg-button" data-scale="day" data-i18n="day">Jour</button>
+      <button class="seg-button active" data-scale="week" data-i18n="week">Semaine</button>
+      <button class="seg-button" data-scale="month" data-i18n="month">Mois</button>
+      <button class="seg-button" data-scale="quarter" data-i18n="quarter">Trimestre</button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-button" id="todayBtn"><span>⌖</span><span data-i18n="today">Aujourd’hui</span></button>
+      <button class="tool-button" id="baselineBtn"><span>▤</span><span data-i18n="baseline">Référence</span></button>
+      <button class="tool-button toggle active" id="criticalBtn"><span>◉</span><span data-i18n="critical">Critique</span></button>
+      <button class="tool-button toggle active" id="linksBtn"><span>⌁</span><span data-i18n="dependencies">Liens</span></button>
+    </div>
+    <div class="tool-group push-right">
+      <button class="tool-button" id="resourcesBtn"><span>♙</span><span data-i18n="resources">Ressources</span></button>
+      <button class="tool-button" id="statusBtn"><span>▦</span><span data-i18n="status">Statut</span></button>
+      <button class="tool-button" id="settingsBtn"><span>⚙</span><span data-i18n="settings">Paramètres</span></button>
+    </div>
+  </div>
+
+  <main id="workspace" class="workspace">
+    <section class="empty-state" id="emptyState" hidden>
+      <div class="empty-card">
+        <div class="empty-symbol">▥</div>
+        <h1 data-i18n="emptyTitle">Créez votre planning</h1>
+        <p data-i18n="emptyText">Ajoutez des tâches, importez un fichier ou démarrez avec un modèle. Vos données restent sur cet appareil.</p>
+        <div class="empty-actions">
+          <button class="button primary" id="emptyAddBtn" data-i18n="addFirstTask">Ajouter la première tâche</button>
+          <button class="button" id="emptyImportBtn" data-i18n="importFile">Importer un fichier</button>
+          <button class="button" id="templatesBtn" data-i18n="templates">Modèles</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="planner" id="planner">
+      <div class="grid-pane" id="gridPane">
+        <div class="grid-header" id="gridHeader">
+          <div class="col-index">#</div>
+          <div class="col-task" data-i18n="taskName">Tâche</div>
+          <div class="col-resource" data-i18n="resources">Ressources</div>
+          <div class="col-date" data-i18n="start">Début</div>
+          <div class="col-date" data-i18n="finish">Fin</div>
+          <div class="col-duration" data-i18n="duration">Durée</div>
+          <div class="col-progress">%</div>
+        </div>
+        <div class="grid-body" id="gridBody" tabindex="0"></div>
+      </div>
+      <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0"></div>
+      <div class="chart-pane" id="chartPane">
+        <div class="chart-scroll" id="chartScroll">
+          <div class="timeline" id="timeline"></div>
+          <div class="chart-body" id="chartBody"><svg id="dependencySvg" class="dependencies" aria-hidden="true"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workload-strip" id="workloadStrip" hidden>
+      <div class="strip-header">
+        <strong data-i18n="workload">Charge</strong>
+        <span id="workloadSummary"></span>
+        <button class="bare-button" id="closeWorkloadBtn" aria-label="Fermer">×</button>
+      </div>
+      <div id="workloadChart" class="workload-chart"></div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="taskCount"></span>
+    <span id="projectFinish"></span>
+    <span id="storageStatus"><span class="privacy-dot"></span><span data-i18n="localOnly">Local uniquement</span></span>
+    <span class="status-spacer"></span>
+    <span id="zoomLabel"></span>
+  </footer>
+
+  <input id="fileInput" type="file" accept=".json,.csv,.xml,.gan,.gantt" hidden>
+
+  <dialog id="taskDialog" class="dialog task-dialog">
+    <form method="dialog" id="taskForm">
+      <div class="dialog-header"><h2 id="taskDialogTitle"></h2><button value="cancel" class="dialog-close" aria-label="Fermer">×</button></div>
+      <div class="dialog-body form-grid">
+        <label class="span-2"><span data-i18n="taskName">Tâche</span><input id="taskNameField" required maxlength="160"></label>
+        <label><span data-i18n="type">Type</span><select id="taskTypeField"><option value="task" data-i18n="task">Tâche</option><option value="milestone" data-i18n="milestone">Jalon</option><option value="phase" data-i18n="phase">Phase</option></select></label>
+        <label><span data-i18n="parent">Parent</span><select id="taskParentField"></select></label>
+        <label><span data-i18n="start">Début</span><input id="taskStartField" type="date" required></label>
+        <label><span data-i18n="duration">Durée</span><input id="taskDurationField" value="1d" inputmode="text" required></label>
+        <label><span data-i18n="progress">Avancement</span><input id="taskProgressField" type="number" min="0" max="100" step="5" value="0"></label>
+        <label><span data-i18n="resource">Ressource</span><input id="taskResourceField" maxlength="80"></label>
+        <label><span data-i18n="units">Effectif</span><input id="taskUnitsField" type="number" min="0" max="999" step="0.5" value="1"></label>
+        <label><span data-i18n="constraintDate">Début au plus tôt</span><input id="taskConstraintField" type="date"></label>
+        <label><span data-i18n="deadline">Échéance</span><input id="taskDeadlineField" type="date"></label>
+        <label><span data-i18n="buffer">Marge de protection</span><input id="taskBufferField" type="number" min="0" max="365" step="1" value="0"></label>
+        <label><span data-i18n="color">Couleur</span><input id="taskColorField" type="color" value="#6d5bd0"></label>
+        <label class="span-2"><span data-i18n="predecessors">Prédécesseurs</span><input id="taskPredecessorsField" placeholder="T1FS, T2SS+2"></label>
+        <label class="span-2"><span data-i18n="notes">Notes</span><textarea id="taskNotesField" rows="3"></textarea></label>
+        <label class="checkbox span-2"><input id="taskAutoField" type="checkbox" checked><span data-i18n="autoSchedule">Planification automatique selon les liens</span></label>
+      </div>
+      <div class="dialog-footer"><button value="cancel" class="button" data-i18n="cancel">Annuler</button><button id="taskSubmit" value="default" class="button primary" data-i18n="apply">Appliquer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="dialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-header"><h2 data-i18n="settings">Paramètres</h2><button value="cancel" class="dialog-close">×</button></div>
+      <div class="dialog-body form-grid">
+        <label><span data-i18n="language">Langue</span><select id="languageField"><option value="fr">Français</option><option value="en">English</option></select></label>
+        <label><span data-i18n="theme">Thème</span><select id="themeField"><option value="system" data-i18n="system">Système</option><option value="light" data-i18n="light">Clair</option><option value="dark" data-i18n="dark">Sombre</option></select></label>
+        <label><span data-i18n="weekStart">Début de semaine</span><select id="weekStartField"><option value="1" data-i18n="monday">Lundi</option><option value="0" data-i18n="sunday">Dimanche</option></select></label>
+        <label><span data-i18n="dateFormat">Format de date</span><select id="dateFormatField"><option value="short">JJ/MM/AA</option><option value="iso">AAAA-MM-JJ</option></select></label>
+        <label class="span-2"><span data-i18n="holidays">Jours non travaillés (une date par ligne)</span><textarea id="holidaysField" rows="5" placeholder="2027-01-01"></textarea></label>
+        <label class="span-2"><span data-i18n="capacities">Capacité des ressources (Nom=quantité)</span><textarea id="capacitiesField" rows="5" placeholder="Designer=2&#10;Developer=4"></textarea></label>
+        <label class="checkbox span-2"><input id="weekendsField" type="checkbox" checked><span data-i18n="skipWeekends">Ignorer les week-ends</span></label>
+      </div>
+      <div class="dialog-footer"><button value="cancel" class="button" data-i18n="cancel">Annuler</button><button id="settingsSubmit" value="default" class="button primary" data-i18n="apply">Appliquer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="projectsDialog" class="dialog wide-dialog">
+    <div class="dialog-header"><h2 data-i18n="myProjects">Mes projets</h2><button class="dialog-close" data-close-dialog="projectsDialog">×</button></div>
+    <div class="dialog-body">
+      <div id="projectCards" class="project-cards"></div>
+    </div>
+    <div class="dialog-footer">
+      <button class="button" id="importProjectBtn" data-i18n="importFile">Importer un fichier</button>
+      <button class="button" id="newFromTemplateBtn" data-i18n="templates">Modèles</button>
+      <button class="button primary" id="newProjectBtn" data-i18n="newProject">Nouveau projet</button>
+    </div>
+  </dialog>
+
+  <dialog id="genericDialog" class="dialog wide-dialog">
+    <div class="dialog-header"><h2 id="genericTitle"></h2><button class="dialog-close" data-close-dialog="genericDialog">×</button></div>
+    <div class="dialog-body" id="genericBody"></div>
+    <div class="dialog-footer" id="genericFooter"></div>
+  </dialog>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
