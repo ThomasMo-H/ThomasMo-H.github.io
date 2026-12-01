@@ -62,10 +62,23 @@ function renderButtons(){
   $('#undoBtn').disabled=!state.history.length;$('#redoBtn').disabled=!state.future.length;const one=state.selected.size===1;$('#editBtn').disabled=!one;$('#deleteBtn').disabled=!state.selected.size;$('#moveUpBtn').disabled=!one;$('#moveDownBtn').disabled=!one;$('#indentBtn').disabled=!one;$('#outdentBtn').disabled=!one;$('#linkBtn').disabled=state.selected.size<2;
   $$('#scaleGroup [data-scale]').forEach(b=>b.classList.toggle('active',b.dataset.scale===state.project.scale));$('#criticalBtn').classList.toggle('active',state.showCritical);$('#linksBtn').classList.toggle('active',state.showLinks);
 }
-function dateFmt(s){if(!s)return'';if(state.project.settings.dateFormat==='iso')return isoDate(s);return new Intl.DateTimeFormat(getLocale(),{day:'2-digit',month:'short',year:'2-digit'}).format(parseDate(s))}
-function renderPlanner(){
-  const tasks=visibleTasks(state.project,state.query);$('#emptyState').hidden=state.project.tasks.length>0;$('#planner').hidden=state.project.tasks.length===0;
-  if(!state.project.tasks.length)return;renderGrid(tasks);renderChart(tasks);renderButtons();renderStatusbar();
+function dateFmt(value) {
+    if (!value) return "";
+
+    const date = value instanceof Date ? value : new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    try {
+        return new Intl.DateTimeFormat(
+            currentLanguage === "fr" ? "fr-FR" : "en-GB"
+        ).format(date);
+    } catch (error) {
+        console.warn("Invalid date:", value, error);
+        return "";
+    }
 }
 function renderGrid(tasks){
   const all=state.project.tasks;$('#gridBody').innerHTML=tasks.map((task,i)=>{const depth=taskDepth(task,all),hasChildren=all.some(x=>x.parentId===task.id),end=taskEnd(task,state.project.settings);return `<div class="grid-row ${task.type}-row ${state.selected.has(task.id)?'selected':''}" data-id="${esc(task.id)}" role="row" tabindex="0">
