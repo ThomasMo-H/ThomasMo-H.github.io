@@ -1,0 +1,19 @@
+{
+  "name": "ProjectFlow",
+  "short_name": "ProjectFlow",
+  "description": "Gestion de projets et diagrammes de Gantt avec stockage local dans le navigateur.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
